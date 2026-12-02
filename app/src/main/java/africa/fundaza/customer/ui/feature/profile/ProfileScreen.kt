@@ -10,6 +10,7 @@ import africa.fundaza.customer.ui.components.Eyebrow
 import africa.fundaza.customer.ui.components.FCard
 import africa.fundaza.customer.ui.components.FundazaTopBar
 import africa.fundaza.customer.ui.components.KeyValueRow
+import africa.fundaza.customer.ui.components.LegalNoticeColumn
 import africa.fundaza.customer.ui.components.LoadState
 import africa.fundaza.customer.ui.components.SecondaryButton
 import africa.fundaza.customer.ui.components.flagOf
@@ -79,6 +80,8 @@ fun ProfileScreen(
             }
 
             Spacer(Modifier.height(32.dp))
+            LegalNoticeColumn()
+            Spacer(Modifier.height(24.dp))
             SecondaryButton("Sign out", onClick = { confirm = true }, enabled = !state.signingOut)
             Spacer(Modifier.height(16.dp))
             Text(

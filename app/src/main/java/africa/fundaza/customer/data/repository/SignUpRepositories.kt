@@ -57,6 +57,7 @@ class SignUpRepositoryImpl @Inject constructor(
                     residenceIso2 = details.residenceIso2,
                     password = details.password,
                     passwordConfirmation = details.passwordConfirmation,
+                    acceptedTerms = details.acceptedTerms,
                     deviceName = auth.deviceName(),
                 ),
             ).data

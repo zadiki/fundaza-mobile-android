@@ -28,6 +28,7 @@ data class RegisterUiState(
     val phone: String = "",
     val password: String = "",
     val confirmation: String = "",
+    val acceptedTerms: Boolean = false,
     /** Keyed by the server's field names, so its refusals land on the right input. */
     val errors: Map<String, String> = emptyMap(),
     val formError: String? = null,
@@ -69,6 +70,7 @@ class RegisterViewModel @Inject constructor(
     fun onPhone(v: String) = edit("phone") { copy(phone = v.filter { it.isDigit() || it == '+' || it == ' ' }) }
     fun onPassword(v: String) = edit("password") { copy(password = v) }
     fun onConfirmation(v: String) = edit("password") { copy(confirmation = v) }
+    fun onAcceptedTerms(v: Boolean) = edit("accepted_terms") { copy(acceptedTerms = v) }
 
     private fun edit(field: String, change: RegisterUiState.() -> RegisterUiState) =
         _state.update { it.change().copy(errors = it.errors - field, formError = null) }
@@ -85,6 +87,7 @@ class RegisterViewModel @Inject constructor(
             if (s.phone.count { it.isDigit() } < 6) put("phone", "Enter your mobile number")
             if (s.password.isEmpty()) put("password", "Choose a password")
             else if (s.password != s.confirmation) put("password", "The two passwords don't match")
+            if (!s.acceptedTerms) put("accepted_terms", "Accept the Terms of Service and Privacy Notice to continue")
         }
         if (errors.isNotEmpty()) {
             _state.update { it.copy(errors = errors) }
@@ -101,6 +104,7 @@ class RegisterViewModel @Inject constructor(
                     residenceIso2 = s.residence.iso2,
                     password = s.password,
                     passwordConfirmation = s.confirmation,
+                    acceptedTerms = true,
                 ),
             )
             // On success the session moves to the sign-up steps; this screen is left behind.
@@ -129,6 +133,6 @@ class RegisterViewModel @Inject constructor(
 
     private companion object {
         val EMAIL = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
-        val FIELDS = setOf("full_name", "email", "phone", "residence_iso2", "password")
+        val FIELDS = setOf("full_name", "email", "phone", "residence_iso2", "password", "accepted_terms")
     }
 }

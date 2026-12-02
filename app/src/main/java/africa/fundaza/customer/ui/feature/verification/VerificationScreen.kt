@@ -1,5 +1,7 @@
 package africa.fundaza.customer.ui.feature.verification
 
+import africa.fundaza.customer.core.legal.LegalPages
+import africa.fundaza.customer.core.legal.openUrl
 import africa.fundaza.customer.domain.model.KycMode
 import africa.fundaza.customer.domain.model.KycState
 import africa.fundaza.customer.ui.components.Banner
@@ -227,10 +229,12 @@ private fun Actions(kyc: KycState, state: VerificationUiState, vm: VerificationV
     }
 
     if (!kyc.verified && !kyc.pending) {
+        val context = LocalContext.current
         Text(
-            "Finish verification on fundaza.africa or at any Fundaza agent.",
+            "Finish verification on the website or at any Fundaza agent.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.clickable { context.openUrl(LegalPages.site) },
         )
     }
 }

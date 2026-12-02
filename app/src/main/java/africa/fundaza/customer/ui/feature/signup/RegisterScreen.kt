@@ -4,6 +4,7 @@ import africa.fundaza.customer.ui.components.Banner
 import africa.fundaza.customer.ui.components.BannerTone
 import africa.fundaza.customer.ui.components.ErrorState
 import africa.fundaza.customer.ui.components.FundazaTopBar
+import africa.fundaza.customer.ui.components.LegalNoticeLinks
 import africa.fundaza.customer.ui.components.LoadState
 import africa.fundaza.customer.ui.components.LoadingState
 import africa.fundaza.customer.ui.components.PrimaryButton
@@ -11,6 +12,7 @@ import africa.fundaza.customer.ui.components.SelectField
 import africa.fundaza.customer.ui.components.flagOf
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -37,6 +40,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
@@ -128,6 +132,25 @@ fun RegisterScreen(onBack: () -> Unit, viewModel: RegisterViewModel = hiltViewMo
                     secret = !showPassword,
                     keyboard = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
                 )
+
+                Spacer(Modifier.height(8.dp))
+                Row(verticalAlignment = Alignment.Top) {
+                    Checkbox(
+                        checked = state.acceptedTerms,
+                        onCheckedChange = viewModel::onAcceptedTerms,
+                    )
+                    Column(Modifier.padding(top = 12.dp)) {
+                        Text(
+                            "I have read and accept the Terms of Service and the Privacy Notice.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        LegalNoticeLinks()
+                        state.errors["accepted_terms"]?.let {
+                            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
 
                 state.formError?.let {
                     Spacer(Modifier.height(8.dp))

@@ -1,14 +1,19 @@
 package africa.fundaza.customer.data
 
 import africa.fundaza.customer.data.remote.dto.BeneficiaryDto
+import africa.fundaza.customer.data.remote.dto.SignUpRequest
 import africa.fundaza.customer.data.remote.dto.Envelope
 import africa.fundaza.customer.data.remote.dto.TransactionDto
 import africa.fundaza.customer.data.remote.toDomain
 import africa.fundaza.customer.data.remote.toTransfer
 import africa.fundaza.customer.di.NetworkModule
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Shapes the staging server really sends, which broke parsing before. */
@@ -51,5 +56,26 @@ class PayloadShapeTest {
         assertEquals(mapOf("account_number" to "0012345", "branch" to "102"), beneficiary.fields)
         assertFalse(beneficiary.ways.single().fields.containsKey("address"))
         assertEquals("KES", beneficiary.toDomain().ways.single().currency)
+    }
+
+    @Test
+    fun `sign-up sends accepted_terms as the website does`() {
+        val body = json.encodeToString(
+            SignUpRequest.serializer(),
+            SignUpRequest(
+                fullName = "Wanjiru Kamau",
+                email = "wanjiru@example.com",
+                phone = "+254712000111",
+                residenceIso2 = "KE",
+                password = "a long enough passphrase",
+                passwordConfirmation = "a long enough passphrase",
+                acceptedTerms = true,
+                deviceName = "Pixel 9",
+            ),
+        )
+        val sent = json.parseToJsonElement(body).jsonObject
+
+        assertTrue(sent.getValue("accepted_terms").jsonPrimitive.boolean)
+        assertEquals("Wanjiru Kamau", sent.getValue("full_name").jsonPrimitive.content)
     }
 }

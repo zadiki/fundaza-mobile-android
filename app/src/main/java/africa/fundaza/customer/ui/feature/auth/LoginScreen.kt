@@ -2,6 +2,7 @@ package africa.fundaza.customer.ui.feature.auth
 
 import africa.fundaza.customer.ui.components.Banner
 import africa.fundaza.customer.ui.components.BannerTone
+import africa.fundaza.customer.ui.components.LegalNoticeLinks
 import africa.fundaza.customer.ui.components.PrimaryButton
 import africa.fundaza.customer.ui.components.SecondaryButton
 import africa.fundaza.customer.ui.theme.Bricolage
@@ -197,6 +198,8 @@ fun LoginScreen(notice: String?, onRegister: () -> Unit, viewModel: LoginViewMod
                     )
                     Spacer(Modifier.height(20.dp))
                     SecondaryButton(text = "New to Fundaza? Create an account", onClick = onRegister)
+                    Spacer(Modifier.height(12.dp))
+                    LegalNoticeLinks()
                 }
             }
         }

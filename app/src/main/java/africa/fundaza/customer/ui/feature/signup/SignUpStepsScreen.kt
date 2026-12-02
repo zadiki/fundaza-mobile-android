@@ -1,5 +1,7 @@
 package africa.fundaza.customer.ui.feature.signup
 
+import africa.fundaza.customer.core.legal.LegalPages
+import africa.fundaza.customer.core.legal.openUrl
 import africa.fundaza.customer.domain.model.SignUp
 import africa.fundaza.customer.domain.model.SignUpStep
 import africa.fundaza.customer.ui.components.Banner
@@ -15,6 +17,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,6 +52,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -308,11 +312,11 @@ private fun DetailsStep(state: SignUpStepsUiState, vm: SignUpStepsViewModel) {
     Spacer(Modifier.height(16.dp))
     PrimaryButton(text = "Continue to ID check", loading = state.finishing, onClick = vm::finish)
     Spacer(Modifier.height(8.dp))
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            "Signing up a company? Do it on fundaza.africa, where you can declare its owners.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+    val context = LocalContext.current
+    Text(
+        "Signing up a company? Do it on the website, where you can declare its owners.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.clickable { context.openUrl("${LegalPages.site}/register") },
+    )
 }

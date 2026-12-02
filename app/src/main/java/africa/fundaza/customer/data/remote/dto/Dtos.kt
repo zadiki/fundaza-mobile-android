@@ -348,6 +348,7 @@ data class SignUpRequest(
     @SerialName("residence_iso2") val residenceIso2: String,
     val password: String,
     @SerialName("password_confirmation") val passwordConfirmation: String,
+    @SerialName("accepted_terms") val acceptedTerms: Boolean,
     @SerialName("device_name") val deviceName: String,
 )
 

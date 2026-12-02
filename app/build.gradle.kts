@@ -19,6 +19,8 @@ fun apiBaseUrl(buildType: String): String =
     (project.findProperty("fundaza.apiBaseUrl.$buildType") as String?)
         ?: error("Set fundaza.apiBaseUrl.$buildType in gradle.properties")
 
+fun siteBaseUrl(buildType: String): String = apiBaseUrl(buildType).trimEnd('/')
+
 android {
     namespace = "africa.fundaza.customer"
     compileSdk = 36
@@ -37,12 +39,14 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             buildConfigField("String", "API_BASE_URL", "\"${apiBaseUrl("debug")}\"")
+            buildConfigField("String", "SITE_BASE_URL", "\"${siteBaseUrl("debug")}\"")
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             buildConfigField("String", "API_BASE_URL", "\"${apiBaseUrl("release")}\"")
+            buildConfigField("String", "SITE_BASE_URL", "\"${siteBaseUrl("release")}\"")
         }
     }
 

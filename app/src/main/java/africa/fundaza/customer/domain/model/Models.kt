@@ -344,6 +344,7 @@ data class NewSignUp(
     val residenceIso2: String,
     val password: String,
     val passwordConfirmation: String,
+    val acceptedTerms: Boolean,
 )
 
 data class IndividualDetails(
