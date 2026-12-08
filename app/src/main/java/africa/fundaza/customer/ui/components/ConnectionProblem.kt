@@ -54,6 +54,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -117,7 +120,8 @@ private fun copyFor(online: Boolean): ProblemCopy = if (!online) {
  * the phone comes back online.
  */
 @Composable
-fun ConnectionProblemScreen(onRetry: () -> Unit, modifier: Modifier = Modifier) {
+fun ConnectionProblemScreen(onRetry: () -> Unit, modifier: Modifier = Modifier, onSignOut: (() -> Unit)? = null) {
+    var confirmSignOut by rememberSaveable { mutableStateOf(false) }
     val online = rememberIsOnline()
     RetryWhenBackOnline(online, onRetry)
     val copy = copyFor(online)
@@ -192,6 +196,12 @@ fun ConnectionProblemScreen(onRetry: () -> Unit, modifier: Modifier = Modifier) 
             ) {
                 Text("Try again", style = MaterialTheme.typography.labelLarge)
             }
+            if (onSignOut != null) {
+                // Signing out needs no connection: a shared phone can always be handed back.
+                TextButton(onClick = { confirmSignOut = true }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                    Text("Sign out", color = Paper, style = MaterialTheme.typography.labelLarge)
+                }
+            }
             Spacer(Modifier.height(16.dp))
             Text(
                 copy.footnote,
@@ -200,6 +210,21 @@ fun ConnectionProblemScreen(onRetry: () -> Unit, modifier: Modifier = Modifier) 
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+    }
+
+    if (confirmSignOut && onSignOut != null) {
+        AlertDialog(
+            onDismissRequest = { confirmSignOut = false },
+            title = { Text("Sign out?") },
+            text = { Text("You can sign out without a connection. This phone stops showing your account straight away.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmSignOut = false
+                    onSignOut()
+                }) { Text("Sign out") }
+            },
+            dismissButton = { TextButton(onClick = { confirmSignOut = false }) { Text("Cancel") } },
+        )
     }
 }
 

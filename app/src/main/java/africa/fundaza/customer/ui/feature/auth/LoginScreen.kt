@@ -47,6 +47,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -73,7 +76,7 @@ private val MarigoldC = Color(0xFFF2A93B)
 private val PaperC = Color(0xFFF6F1E7)
 
 @Composable
-fun LoginScreen(notice: String?, onRegister: () -> Unit, viewModel: LoginViewModel = hiltViewModel()) {
+fun LoginScreen(notice: String?, onRegister: () -> Unit, onSeePrice: () -> Unit, viewModel: LoginViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val focus = LocalFocusManager.current
     var showPassword by rememberSaveable { mutableStateOf(false) }
@@ -123,6 +126,16 @@ fun LoginScreen(notice: String?, onRegister: () -> Unit, viewModel: LoginViewMod
                     style = MaterialTheme.typography.bodyLarge,
                     color = PaperC.copy(alpha = 0.72f),
                 )
+                Spacer(Modifier.height(20.dp))
+                // The website's front door shows a price before sign-in; so does the app.
+                OutlinedButton(
+                    onClick = onSeePrice,
+                    shape = RoundedCornerShape(14.dp),
+                    border = BorderStroke(1.5.dp, MarigoldC),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MarigoldC),
+                ) {
+                    Text("See what it costs", style = MaterialTheme.typography.labelLarge)
+                }
             }
 
             Surface(

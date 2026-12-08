@@ -9,11 +9,15 @@ import africa.fundaza.customer.core.network.ApiCaller
 import africa.fundaza.customer.core.network.AuthInterceptor
 import africa.fundaza.customer.core.push.FirebasePushTokenSource
 import africa.fundaza.customer.core.push.PushTokenSource
+import africa.fundaza.customer.core.security.KeystoreRevocationStore
 import africa.fundaza.customer.core.security.KeystoreTokenStore
+import africa.fundaza.customer.core.security.RevocationStore
 import africa.fundaza.customer.core.security.TokenStore
 import africa.fundaza.customer.core.util.ApplicationScope
 import africa.fundaza.customer.data.remote.FundazaApi
 import africa.fundaza.customer.data.repository.KycRepository
+import africa.fundaza.customer.data.repository.PriceRepository
+import africa.fundaza.customer.data.repository.PriceRepositoryImpl
 import africa.fundaza.customer.data.repository.KycRepositoryImpl
 import africa.fundaza.customer.data.repository.SignUpRepository
 import africa.fundaza.customer.data.repository.SignUpRepositoryImpl
@@ -104,6 +108,7 @@ object NetworkModule {
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
     @Binds abstract fun tokenStore(impl: KeystoreTokenStore): TokenStore
+    @Binds abstract fun revocationStore(impl: KeystoreRevocationStore): RevocationStore
     @Binds abstract fun auth(impl: AuthRepositoryImpl): AuthRepository
     @Binds abstract fun customer(impl: CustomerRepositoryImpl): CustomerRepository
     @Binds abstract fun corridors(impl: CorridorRepositoryImpl): CorridorRepository
@@ -114,6 +119,7 @@ abstract class RepositoryModule {
     @Binds abstract fun signUps(impl: SignUpRepositoryImpl): SignUpRepository
     @Binds abstract fun kyc(impl: KycRepositoryImpl): KycRepository
     @Binds abstract fun devices(impl: DeviceRepositoryImpl): DeviceRepository
+    @Binds abstract fun prices(impl: PriceRepositoryImpl): PriceRepository
     @Binds abstract fun pushTokens(impl: FirebasePushTokenSource): PushTokenSource
     @Binds abstract fun countryLocator(impl: DeviceCountryLocator): CountryLocator
     @Binds abstract fun corridorStore(impl: FileCorridorStore): CorridorStore

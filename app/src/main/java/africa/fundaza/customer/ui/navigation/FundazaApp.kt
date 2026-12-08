@@ -5,6 +5,7 @@ import africa.fundaza.customer.ui.AppViewModel
 import africa.fundaza.customer.ui.SplashScreen
 import africa.fundaza.customer.ui.components.ConnectionProblemScreen
 import africa.fundaza.customer.ui.feature.auth.LoginScreen
+import africa.fundaza.customer.ui.feature.price.PriceScreen
 import africa.fundaza.customer.ui.feature.signup.RegisterScreen
 import africa.fundaza.customer.ui.feature.signup.SignUpStepsScreen
 import africa.fundaza.customer.ui.feature.verification.VerificationScreen
@@ -128,7 +129,7 @@ fun FundazaApp(appViewModel: AppViewModel) {
             // Covered by the splash.
             SessionState.Restoring -> Box(Modifier.fillMaxSize())
             // Offline, or Fundaza not answering: a branded page that says which, and retries when back online.
-            is SessionState.Unreachable -> ConnectionProblemScreen(onRetry = appViewModel::restore)
+            is SessionState.Unreachable -> ConnectionProblemScreen(onRetry = appViewModel::restore, onSignOut = appViewModel::signOut)
             // Signed up but not finished: confirm email/phone, then their details.
             is SessionState.SigningUp -> SignUpStepsScreen(s.signUp, onSignOut = appViewModel::signOut)
             // Home loads underneath the splash, so a signed-in launch opens straight onto a full screen.
@@ -238,7 +239,16 @@ private fun FundazaNavHost(
         popEnterTransition = { fadeIn() },
         popExitTransition = { slideOutHorizontally { it / 4 } + fadeOut() },
     ) {
-        composable<LoginRoute> { LoginScreen(notice = notice, onRegister = { nav.navigate(RegisterRoute) }) }
+        composable<LoginRoute> {
+            LoginScreen(notice = notice, onRegister = { nav.navigate(RegisterRoute) }, onSeePrice = { nav.navigate(SeePriceRoute) })
+        }
+        composable<SeePriceRoute> {
+            PriceScreen(
+                onBack = { nav.popBackStack() },
+                onSignIn = { nav.popBackStack(LoginRoute, inclusive = false) },
+                onRegister = { nav.navigate(RegisterRoute) { popUpTo(LoginRoute) } },
+            )
+        }
         composable<RegisterRoute> { RegisterScreen(onBack = { nav.popBackStack() }) }
 
         composable<HomeRoute>(enterTransition = { fadeIn() }) {

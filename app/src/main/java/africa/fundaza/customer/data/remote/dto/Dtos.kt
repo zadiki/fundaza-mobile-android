@@ -432,3 +432,39 @@ data class KycSessionDto(
     val level: String = "",
     @SerialName("expires_in") val expiresIn: Int = 600,
 )
+
+// --- prices before sign-in ----------------------------------------------------
+
+@Serializable
+data class PlaceDto(val iso2: String, val name: String)
+
+@Serializable
+data class PriceRouteDto(
+    val id: Long,
+    val origin: PlaceDto,
+    val destination: PlaceDto,
+    @SerialName("send_currency_code") val sendCurrencyCode: String,
+    @SerialName("receive_currency_code") val receiveCurrencyCode: String,
+    @SerialName("delivery_methods") val deliveryMethods: List<MethodDto> = emptyList(),
+    @SerialName("payment_methods") val paymentMethods: List<MethodDto> = emptyList(),
+)
+
+@Serializable
+data class PriceRequestDto(
+    @SerialName("corridor_id") val corridorId: Long,
+    @SerialName("amount_basis") val amountBasis: String,
+    /** A decimal string, never a number. */
+    val amount: String,
+    @SerialName("delivery_method_code") val deliveryMethodCode: String,
+    @SerialName("payment_method_code") val paymentMethodCode: String? = null,
+)
+
+@Serializable
+data class PriceDto(
+    @SerialName("corridor_id") val corridorId: Long,
+    @SerialName("send_amount") val sendAmount: MoneyDto,
+    @SerialName("receive_amount") val receiveAmount: MoneyDto,
+    @SerialName("total_payable") val totalPayable: MoneyDto,
+    @SerialName("customer_rate") val customerRate: String,
+    val charges: List<ChargeDto> = emptyList(),
+)

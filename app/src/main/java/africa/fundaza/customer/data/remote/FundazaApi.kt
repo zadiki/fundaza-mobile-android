@@ -23,6 +23,9 @@ import africa.fundaza.customer.data.remote.dto.TransactionDto
 import africa.fundaza.customer.data.remote.dto.TransferDocumentDto
 import africa.fundaza.customer.data.remote.dto.WalletDto
 import africa.fundaza.customer.data.remote.dto.CountryOptionDto
+import africa.fundaza.customer.data.remote.dto.PriceDto
+import africa.fundaza.customer.data.remote.dto.PriceRequestDto
+import africa.fundaza.customer.data.remote.dto.PriceRouteDto
 import africa.fundaza.customer.data.remote.dto.IndividualDetailsRequest
 import africa.fundaza.customer.data.remote.dto.KycSessionDto
 import africa.fundaza.customer.data.remote.dto.KycStateDto
@@ -35,6 +38,7 @@ import okhttp3.RequestBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
+import retrofit2.http.Header
 import retrofit2.http.GET
 import retrofit2.http.Multipart
 import retrofit2.http.POST
@@ -50,6 +54,10 @@ interface FundazaApi {
 
     @DELETE("api/v1/auth/tokens/current")
     suspend fun revokeCurrentToken(): Response<Unit>
+
+    /** Revokes the token named here, not the session's: used after sign-out, when there is none. */
+    @DELETE("api/v1/auth/tokens/current")
+    suspend fun revokeToken(@Header("Authorization") bearer: String): Response<Unit>
 
     @GET("api/v1/me")
     suspend fun me(): Envelope<CurrentUserDto>
@@ -128,6 +136,14 @@ interface FundazaApi {
 
     @GET("api/v1/countries")
     suspend fun countries(): Envelope<List<CountryOptionDto>>
+
+    /** Public: the routes the price screen before sign-in offers. */
+    @GET("api/v1/prices/routes")
+    suspend fun priceRoutes(): Envelope<List<PriceRouteDto>>
+
+    /** Public: a price indication, nothing held. */
+    @POST("api/v1/prices")
+    suspend fun price(@Body body: PriceRequestDto): Envelope<PriceDto>
 
     @POST("api/v1/sign-ups")
     suspend fun signUp(@Body body: SignUpRequest): Envelope<SignedUpDto>

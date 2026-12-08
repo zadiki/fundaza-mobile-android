@@ -6,6 +6,7 @@ import africa.fundaza.customer.core.network.ApiError
 import africa.fundaza.customer.core.network.ApiResult
 import africa.fundaza.customer.core.security.SessionManager
 import africa.fundaza.customer.core.security.StoredToken
+import africa.fundaza.customer.core.security.TokenRevoker
 import africa.fundaza.customer.data.remote.FundazaApi
 import africa.fundaza.customer.data.remote.dto.TokenRequest
 import africa.fundaza.customer.data.remote.parseInstant
@@ -19,6 +20,7 @@ class AuthRepositoryImpl @Inject constructor(
     private val api: FundazaApi,
     private val call: ApiCaller,
     private val session: SessionManager,
+    private val revoker: TokenRevoker,
 ) : AuthRepository {
 
     override suspend fun restore() {
@@ -72,9 +74,11 @@ class AuthRepositoryImpl @Inject constructor(
     }
 
     override suspend fun signOut() {
-        // Revoke server-side first; sign out locally whatever the answer.
-        call { api.revokeCurrentToken() }
+        // Signed out on this phone at once, online or not; the server revokes
+        // the token when it can be reached.
+        val token = session.currentToken()
         session.end()
+        token?.let(revoker::revoke)
     }
 
     override suspend fun refreshUser(): ApiResult<CurrentUser> {

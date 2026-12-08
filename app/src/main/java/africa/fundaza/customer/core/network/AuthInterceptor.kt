@@ -14,7 +14,9 @@ class AuthInterceptor @Inject constructor(
 ) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
-        val token = session.currentToken()
+        // A request that names its own token (revoking one already signed out
+        // of) keeps it: replacing it would revoke whoever is signed in now.
+        val token = if (chain.request().header("Authorization") == null) session.currentToken() else null
         val request = chain.request().newBuilder()
             .header("Accept", "application/json")
             .apply { if (token != null) header("Authorization", "Bearer $token") }
