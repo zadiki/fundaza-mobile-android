@@ -85,7 +85,7 @@ fun TransferDetailScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (val detail = state.detail) {
                 LoadState.Loading -> LoadingState()
-                is LoadState.Failed -> ErrorState(detail.message, onRetry = { viewModel.load() })
+                is LoadState.Failed -> ErrorState(detail, onRetry = { viewModel.load() })
                 is LoadState.Loaded -> PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = viewModel::refresh) {
                     Column(
                         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),

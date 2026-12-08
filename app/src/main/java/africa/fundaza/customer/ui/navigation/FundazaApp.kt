@@ -3,7 +3,7 @@ package africa.fundaza.customer.ui.navigation
 import africa.fundaza.customer.core.security.SessionState
 import africa.fundaza.customer.ui.AppViewModel
 import africa.fundaza.customer.ui.SplashScreen
-import africa.fundaza.customer.ui.components.MessageState
+import africa.fundaza.customer.ui.components.ConnectionProblemScreen
 import africa.fundaza.customer.ui.feature.auth.LoginScreen
 import africa.fundaza.customer.ui.feature.signup.RegisterScreen
 import africa.fundaza.customer.ui.feature.signup.SignUpStepsScreen
@@ -39,7 +39,6 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.Person
@@ -128,13 +127,8 @@ fun FundazaApp(appViewModel: AppViewModel) {
         when (val s = session) {
             // Covered by the splash.
             SessionState.Restoring -> Box(Modifier.fillMaxSize())
-            is SessionState.Unreachable -> MessageState(
-                icon = Icons.Outlined.CloudOff,
-                title = "Can't reach Fundaza",
-                body = s.message,
-                actionLabel = "Try again",
-                onAction = appViewModel::restore,
-            )
+            // Offline, or Fundaza not answering: a branded page that says which, and retries when back online.
+            is SessionState.Unreachable -> ConnectionProblemScreen(onRetry = appViewModel::restore)
             // Signed up but not finished: confirm email/phone, then their details.
             is SessionState.SigningUp -> SignUpStepsScreen(s.signUp, onSignOut = appViewModel::signOut)
             // Home loads underneath the splash, so a signed-in launch opens straight onto a full screen.

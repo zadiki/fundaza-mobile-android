@@ -99,7 +99,7 @@ fun VerificationScreen(onBack: () -> Unit, viewModel: VerificationViewModel = hi
     Scaffold(topBar = { FundazaTopBar("Verify your identity", onBack = onBack) }) { padding ->
         when (val kyc = state.kyc) {
             LoadState.Loading -> LoadingState(Modifier.padding(padding))
-            is LoadState.Failed -> ErrorState(kyc.message, onRetry = { viewModel.load() }, modifier = Modifier.padding(padding))
+            is LoadState.Failed -> ErrorState(kyc, onRetry = { viewModel.load() }, modifier = Modifier.padding(padding))
             is LoadState.Loaded -> PullToRefreshBox(
                 isRefreshing = state.refreshing,
                 onRefresh = { viewModel.load(refresh = true) },

@@ -7,6 +7,7 @@ import africa.fundaza.customer.data.repository.TransferRepository
 import africa.fundaza.customer.domain.model.StatusTone
 import africa.fundaza.customer.domain.model.Transfer
 import africa.fundaza.customer.ui.components.LoadState
+import africa.fundaza.customer.ui.components.toFailed
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -72,7 +73,7 @@ class TransfersViewModel @Inject constructor(
                     transfers = when (result) {
                         is ApiResult.Success -> LoadState.Loaded(result.value)
                         // Keep what's on screen if a refresh fails.
-                        is ApiResult.Failure -> if (refreshing && it.transfers is LoadState.Loaded) it.transfers else LoadState.Failed(result.error.message)
+                        is ApiResult.Failure -> if (refreshing && it.transfers is LoadState.Loaded) it.transfers else result.error.toFailed()
                     },
                     recipientNames = names.ifEmpty { it.recipientNames },
                     refreshing = false,

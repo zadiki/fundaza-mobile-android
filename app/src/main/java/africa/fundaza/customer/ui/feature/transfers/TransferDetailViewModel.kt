@@ -8,6 +8,7 @@ import africa.fundaza.customer.domain.model.Beneficiary
 import africa.fundaza.customer.domain.model.TransferDetail
 import africa.fundaza.customer.domain.model.TransferStatus
 import africa.fundaza.customer.ui.components.LoadState
+import africa.fundaza.customer.ui.components.toFailed
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -102,7 +103,7 @@ class TransferDetailViewModel @Inject constructor(
             it.copy(
                 detail = when (result) {
                     is ApiResult.Success -> LoadState.Loaded(result.value)
-                    is ApiResult.Failure -> if (refreshing && it.detail is LoadState.Loaded) it.detail else LoadState.Failed(result.error.message)
+                    is ApiResult.Failure -> if (refreshing && it.detail is LoadState.Loaded) it.detail else result.error.toFailed()
                 },
                 refreshing = false,
             )

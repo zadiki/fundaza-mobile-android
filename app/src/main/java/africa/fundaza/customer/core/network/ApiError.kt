@@ -39,8 +39,9 @@ sealed interface ApiError {
         override val message: String = "Something went wrong on our side. Please try again shortly.",
     ) : ApiError
 
+    /** The call never got an answer: the phone is offline, or Fundaza could not be reached. */
     data class Network(
-        override val message: String = "We couldn't reach Fundaza. Check your connection and try again.",
+        override val message: String = "We couldn't connect to Fundaza. Check that you have mobile data or Wi-Fi, then try again.",
     ) : ApiError
 
     data class Unexpected(

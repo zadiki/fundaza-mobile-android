@@ -4,6 +4,7 @@ import africa.fundaza.customer.core.network.ApiResult
 import africa.fundaza.customer.data.repository.BeneficiaryRepository
 import africa.fundaza.customer.domain.model.Beneficiary
 import africa.fundaza.customer.ui.components.LoadState
+import africa.fundaza.customer.ui.components.toFailed
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -49,7 +50,7 @@ class RecipientsViewModel @Inject constructor(
                 it.copy(
                     recipients = when (result) {
                         is ApiResult.Success -> LoadState.Loaded(result.value)
-                        is ApiResult.Failure -> if (refreshing && it.recipients is LoadState.Loaded) it.recipients else LoadState.Failed(result.error.message)
+                        is ApiResult.Failure -> if (refreshing && it.recipients is LoadState.Loaded) it.recipients else result.error.toFailed()
                     },
                     refreshing = false,
                 )

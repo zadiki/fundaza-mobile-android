@@ -48,7 +48,7 @@ fun TransfersScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (val transfers = state.transfers) {
                 LoadState.Loading -> LoadingState()
-                is LoadState.Failed -> ErrorState(transfers.message, onRetry = { viewModel.load() })
+                is LoadState.Failed -> ErrorState(transfers, onRetry = { viewModel.load() })
                 is LoadState.Loaded -> PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = viewModel::refresh) {
                     if (transfers.value.isEmpty()) {
                         MessageState(

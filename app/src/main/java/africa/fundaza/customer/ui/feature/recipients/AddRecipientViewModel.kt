@@ -14,6 +14,7 @@ import africa.fundaza.customer.domain.model.NewWay
 import africa.fundaza.customer.domain.model.RecipientType
 import africa.fundaza.customer.domain.model.Relationship
 import africa.fundaza.customer.ui.components.LoadState
+import africa.fundaza.customer.ui.components.toFailed
 import africa.fundaza.customer.ui.components.toLoadState
 import africa.fundaza.customer.ui.navigation.AddRecipientRoute
 import androidx.lifecycle.SavedStateHandle
@@ -150,7 +151,7 @@ class AddRecipientViewModel @Inject constructor(
             val failure = results.firstOrNull { it is ApiResult.Failure } as? ApiResult.Failure
             val methods = results.mapNotNull { it.getOrNull() }.flatMap { it.delivery }.distinctBy { it.code }
             if (methods.isEmpty() && failure != null) {
-                _state.update { it.copy(methods = LoadState.Failed(failure.error.message)) }
+                _state.update { it.copy(methods = failure.error.toFailed()) }
                 return@launch
             }
             _state.update { it.copy(methods = LoadState.Loaded(methods)) }

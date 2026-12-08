@@ -107,7 +107,7 @@ fun RecipientDetailScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (val r = state.recipient) {
                 LoadState.Loading -> LoadingState()
-                is LoadState.Failed -> ErrorState(r.message, onRetry = viewModel::load)
+                is LoadState.Failed -> ErrorState(r, onRetry = viewModel::load)
                 is LoadState.Loaded -> Details(r.value, state.deleteError) {
                     onAddWay(AddRecipientRoute(beneficiaryId = r.value.id))
                 }

@@ -88,7 +88,7 @@ fun AddRecipientScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (val corridors = state.corridors) {
                 LoadState.Loading -> LoadingState()
-                is LoadState.Failed -> ErrorState(corridors.message, onRetry = viewModel::loadCorridors)
+                is LoadState.Failed -> ErrorState(corridors, onRetry = viewModel::loadCorridors)
                 is LoadState.Loaded -> Column(
                     Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
                 ) {

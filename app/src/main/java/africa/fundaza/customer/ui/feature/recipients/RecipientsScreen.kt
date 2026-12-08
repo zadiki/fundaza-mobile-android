@@ -70,7 +70,7 @@ fun RecipientsScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (val recipients = state.recipients) {
                 LoadState.Loading -> LoadingState()
-                is LoadState.Failed -> ErrorState(recipients.message, onRetry = { viewModel.load() })
+                is LoadState.Failed -> ErrorState(recipients, onRetry = { viewModel.load() })
                 is LoadState.Loaded -> PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = viewModel::refresh) {
                     if (recipients.value.isEmpty()) {
                         MessageState(

@@ -215,7 +215,7 @@ fun SendScreen(
         Box(Modifier.padding(padding).consumeWindowInsets(padding).imePadding().fillMaxSize()) {
             when (val corridors = state.corridors) {
                 LoadState.Loading -> LoadingState()
-                is LoadState.Failed -> ErrorState(corridors.message, onRetry = viewModel::loadCorridors)
+                is LoadState.Failed -> ErrorState(corridors, onRetry = viewModel::loadCorridors)
                 is LoadState.Loaded -> if (corridors.value.isEmpty()) {
                     ErrorState("No routes are open for sending right now. Please check back later.", onRetry = viewModel::loadCorridors)
                 } else {

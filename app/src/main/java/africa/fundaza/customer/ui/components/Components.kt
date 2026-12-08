@@ -237,6 +237,20 @@ fun ErrorState(message: String, onRetry: (() -> Unit)?, modifier: Modifier = Mod
     )
 }
 
+/**
+ * A screen whose data didn't load. When no answer came back at all, it shows
+ * the connection message (offline, or Fundaza not answering) instead of the
+ * plain one, because the advice is different.
+ */
+@Composable
+fun ErrorState(failed: LoadState.Failed, onRetry: (() -> Unit)?, modifier: Modifier = Modifier) {
+    if (failed.network) {
+        ConnectionProblemPanel(onRetry = onRetry, modifier = modifier)
+    } else {
+        ErrorState(failed.message, onRetry = onRetry, modifier = modifier)
+    }
+}
+
 @Composable
 fun MessageState(
     icon: ImageVector,

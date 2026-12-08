@@ -59,7 +59,7 @@ fun WalletScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (val s = state) {
                 LoadState.Loading -> LoadingState()
-                is LoadState.Failed -> ErrorState(s.message, onRetry = viewModel::load)
+                is LoadState.Failed -> ErrorState(s, onRetry = viewModel::load)
                 is LoadState.Loaded -> Content(s.value, onTransfer)
             }
         }

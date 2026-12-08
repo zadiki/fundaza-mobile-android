@@ -66,7 +66,7 @@ fun RegisterScreen(onBack: () -> Unit, viewModel: RegisterViewModel = hiltViewMo
     Scaffold(topBar = { FundazaTopBar("Create your account", onBack = onBack) }) { padding ->
         when (val countries = state.countries) {
             LoadState.Loading -> LoadingState(Modifier.padding(padding))
-            is LoadState.Failed -> ErrorState(countries.message, onRetry = viewModel::loadCountries, modifier = Modifier.padding(padding))
+            is LoadState.Failed -> ErrorState(countries, onRetry = viewModel::loadCountries, modifier = Modifier.padding(padding))
             is LoadState.Loaded -> Column(
                 Modifier
                     .padding(padding)
