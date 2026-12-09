@@ -2,6 +2,7 @@ package africa.fundaza.customer.ui.feature.home
 
 import africa.fundaza.customer.core.money.Money
 import africa.fundaza.customer.domain.model.Customer
+import africa.fundaza.customer.domain.model.WithoutId
 import africa.fundaza.customer.ui.components.Banner
 import africa.fundaza.customer.ui.components.BannerTone
 import africa.fundaza.customer.ui.components.Eyebrow
@@ -238,6 +239,17 @@ private fun BalanceTile(money: Money?, onClick: () -> Unit) {
 @Composable
 private fun KycBanner(customer: Customer, onVerify: () -> Unit) {
     val status = customer.kyc.status
+    val withoutId = customer.kyc.withoutId
+    if (withoutId != null) {
+        Banner(
+            title = "You can send without ID",
+            text = withoutIdText(withoutId),
+            tone = BannerTone.Info,
+            icon = Icons.Outlined.VerifiedUser,
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp).clickable(onClick = onVerify),
+        )
+        return
+    }
     Banner(
         title = when (status) {
             "VERIFIED", "EXPIRED" -> "Your verification has expired"
@@ -351,3 +363,8 @@ private fun greeting(): String = when (LocalTime.now().hour) {
     in 12..16 -> "Good afternoon"
     else -> "Good evening"
 }
+
+/** The allowance in words; verifying is what lifts it. */
+internal fun withoutIdText(allowance: WithoutId): String =
+    "Up to ${allowance.currency} ${allowance.perTransfer} a transfer, with ${allowance.currency} ${allowance.left} " +
+        "left over 30 days. Tap to verify your identity and send more."

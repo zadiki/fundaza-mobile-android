@@ -51,6 +51,15 @@ data class KycDto(
     val verified: Boolean = false,
     val tier: Int? = null,
     @SerialName("expires_at") val expiresAt: String? = null,
+    /** Set only while this customer may send without ID (the server's per-country allowance). */
+    @SerialName("without_id") val withoutId: WithoutIdDto? = null,
+)
+
+@Serializable
+data class WithoutIdDto(
+    val currency: String,
+    @SerialName("per_transfer") val perTransfer: String,
+    val left: String,
 )
 
 @Serializable

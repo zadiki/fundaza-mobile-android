@@ -30,7 +30,12 @@ data class Kyc(
     val verified: Boolean,
     val tier: Int?,
     val expiresAt: LocalDate?,
+    /** What this customer may still send without ID, or null when ID is needed for every send. */
+    val withoutId: WithoutId? = null,
 )
+
+/** Amounts are the server's decimal strings, shown as given. */
+data class WithoutId(val currency: String, val perTransfer: String, val left: String)
 
 data class Customer(
     val reference: String,

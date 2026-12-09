@@ -45,6 +45,7 @@ import africa.fundaza.customer.domain.model.GoodsRequirement
 import africa.fundaza.customer.domain.model.InvoiceGoods
 import africa.fundaza.customer.domain.model.InvoiceGoodsLine
 import africa.fundaza.customer.domain.model.Kyc
+import africa.fundaza.customer.domain.model.WithoutId
 import africa.fundaza.customer.domain.model.Method
 import africa.fundaza.customer.domain.model.Quote
 import africa.fundaza.customer.domain.model.StatusStep
@@ -91,7 +92,13 @@ internal fun CustomerDto.toDomain() = Customer(
     phone = phone,
     residenceIso2 = residenceIso2,
     status = status,
-    kyc = Kyc(kyc.status, kyc.verified, kyc.tier, parseDate(kyc.expiresAt)),
+    kyc = Kyc(
+        kyc.status,
+        kyc.verified,
+        kyc.tier,
+        parseDate(kyc.expiresAt),
+        kyc.withoutId?.let { WithoutId(it.currency, it.perTransfer, it.left) },
+    ),
 )
 
 internal fun CorridorDto.toDomain(): Corridor {

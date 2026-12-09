@@ -1,6 +1,7 @@
 package africa.fundaza.customer.data
 
 import africa.fundaza.customer.data.remote.dto.BeneficiaryDto
+import africa.fundaza.customer.data.remote.dto.CustomerDto
 import africa.fundaza.customer.data.remote.dto.SignUpRequest
 import africa.fundaza.customer.data.remote.dto.Envelope
 import africa.fundaza.customer.data.remote.dto.TransactionDto
@@ -13,6 +14,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -77,5 +79,26 @@ class PayloadShapeTest {
 
         assertTrue(sent.getValue("accepted_terms").jsonPrimitive.boolean)
         assertEquals("Wanjiru Kamau", sent.getValue("full_name").jsonPrimitive.content)
+    }
+
+    @Test
+    fun `a customer who may send without ID carries the allowance, and one who may not carries none`() {
+        val allowed = json.decodeFromString(CustomerDto.serializer(), """
+            {"reference":"CUS-1","type":"INDIVIDUAL","name":"Amina Ali","email":"a@example.com","status":"ACTIVE",
+             "residence_iso2":"FR",
+             "kyc":{"status":"UNVERIFIED","verified":false,"tier":null,"expires_at":null,
+                    "without_id":{"currency":"EUR","per_transfer":"1000.00","left":"2400.00"}}}
+        """.trimIndent()).toDomain()
+
+        assertEquals("EUR", allowed.kyc.withoutId?.currency)
+        assertEquals("1000.00", allowed.kyc.withoutId?.perTransfer)
+        assertEquals("2400.00", allowed.kyc.withoutId?.left)
+
+        val older = json.decodeFromString(CustomerDto.serializer(), """
+            {"reference":"CUS-2","type":"INDIVIDUAL","name":"Ben","email":"b@example.com","status":"ACTIVE",
+             "residence_iso2":"KE","kyc":{"status":"UNVERIFIED","verified":false}}
+        """.trimIndent()).toDomain()
+
+        assertNull(older.kyc.withoutId)
     }
 }
