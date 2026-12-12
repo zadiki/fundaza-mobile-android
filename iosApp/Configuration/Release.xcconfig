@@ -1,0 +1,3 @@
+FUNDAZA_API_BASE_URL = https:/$()/app.fundaza.africa/
+FUNDAZA_DEBUG = NO
+PRODUCT_BUNDLE_IDENTIFIER = africa.fundaza.customer

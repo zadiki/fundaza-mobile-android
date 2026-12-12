@@ -1,0 +1,4 @@
+// Staging. "$()" keeps xcconfig from reading "//" as a comment.
+FUNDAZA_API_BASE_URL = https:/$()/appstg.fundaza.africa/
+FUNDAZA_DEBUG = YES
+PRODUCT_BUNDLE_IDENTIFIER = africa.fundaza.customer.debug

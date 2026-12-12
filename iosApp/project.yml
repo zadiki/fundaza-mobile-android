@@ -1,0 +1,49 @@
+# Generates iosApp.xcodeproj with XcodeGen (brew install xcodegen), on a Mac:
+#   cd iosApp && xcodegen && pod install && open iosApp.xcworkspace
+name: iosApp
+options:
+  bundleIdPrefix: africa.fundaza
+  deploymentTarget:
+    iOS: "15.0"
+configFiles:
+  Debug: Configuration/Debug.xcconfig
+  Release: Configuration/Release.xcconfig
+targets:
+  iosApp:
+    type: application
+    platform: iOS
+    sources:
+      - iosApp
+    info:
+      path: iosApp/Info.plist
+      properties:
+        CFBundleDisplayName: Fundaza
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        FundazaApiBaseUrl: $(FUNDAZA_API_BASE_URL)
+        FundazaDebug: $(FUNDAZA_DEBUG)
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIBackgroundModes: [remote-notification]
+        ITSAppUsesNonExemptEncryption: false
+        # Sumsub's document and selfie capture.
+        NSCameraUsageDescription: Fundaza uses the camera to photograph your ID and take a selfie to verify who you are.
+        NSMicrophoneUsageDescription: Identity checks may record a short video to confirm it is really you.
+        NSPhotoLibraryUsageDescription: Choose a photo or scan of your ID or an invoice to upload.
+        NSLocationWhenInUseUsageDescription: Fundaza uses your rough location to suggest which country you are sending from.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: africa.fundaza.customer
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
+        OTHER_LDFLAGS: $(inherited) -framework Shared
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        CODE_SIGN_ENTITLEMENTS: iosApp/iosApp.entitlements
+    preBuildScripts:
+      - name: Build the shared Kotlin framework
+        basedOnDependencyAnalysis: false
+        script: |
+          cd "$SRCROOT/.."
+          ./gradlew :shared:embedAndSignAppleFrameworkForXcode

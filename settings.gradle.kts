@@ -23,3 +23,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "fundaza-android"
 include(":app")
+include(":shared")

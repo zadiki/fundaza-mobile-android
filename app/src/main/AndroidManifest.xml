@@ -16,7 +16,7 @@
     </queries>
 
     <application
-        android:name=".FundazaApp"
+        android:name=".FundazaApplication"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="false"
@@ -39,7 +39,7 @@
         </activity>
 
         <service
-            android:name=".core.push.FundazaMessagingService"
+            android:name=".push.FundazaMessagingService"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />

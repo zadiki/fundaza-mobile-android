@@ -1,0 +1,11 @@
+# Sumsub publishes its iOS SDK only through its own CocoaPods specs repo.
+source 'https://cdn.cocoapods.org/'
+source 'https://github.com/SumSubstance/Specs.git'
+
+platform :ios, '15.0'
+
+target 'iosApp' do
+  use_frameworks!
+  pod 'IdensicMobileSDK'
+  pod 'FirebaseMessaging'
+end

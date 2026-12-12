@@ -1,20 +1,16 @@
 package africa.fundaza.customer
 
-import africa.fundaza.customer.ui.AppViewModel
-import africa.fundaza.customer.ui.navigation.FundazaApp
-import africa.fundaza.customer.ui.theme.FundazaTheme
+import africa.fundaza.customer.core.platform.LocalIdentityVerifier
+import africa.fundaza.customer.platform.SumsubVerifier
+import africa.fundaza.customer.ui.App
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import dagger.hilt.android.AndroidEntryPoint
 
-@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-
-    private val appViewModel: AppViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // The system splash hands over on the first frame to the in-app SplashScreen,
@@ -22,9 +18,10 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val verifier = SumsubVerifier(this)
         setContent {
-            FundazaTheme {
-                FundazaApp(appViewModel)
+            CompositionLocalProvider(LocalIdentityVerifier provides verifier) {
+                App()
             }
         }
     }
