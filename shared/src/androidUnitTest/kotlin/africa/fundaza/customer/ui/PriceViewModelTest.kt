@@ -9,6 +9,7 @@ import africa.fundaza.customer.domain.model.AmountBasis
 import africa.fundaza.customer.domain.model.PriceIndication
 import africa.fundaza.customer.domain.model.PriceMethod
 import africa.fundaza.customer.domain.model.PriceRoute
+import africa.fundaza.customer.testing.FakeCountryLocator
 import africa.fundaza.customer.testing.MainDispatcherRule
 import africa.fundaza.customer.ui.feature.price.PriceViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -54,7 +55,7 @@ class PriceViewModelTest {
     fun `opens on the first route with a sample amount already priced`() = runTest(main.dispatcher) {
         val prices = FakePrices(ApiResult.Success(indication)).apply { routes = listOf(kenyaToSomalia) }
 
-        val viewModel = PriceViewModel(prices)
+        val viewModel = PriceViewModel(prices, FakeCountryLocator(), localeCountry = { null })
         advanceUntilIdle()
 
         val state = viewModel.state.value
@@ -65,9 +66,40 @@ class PriceViewModelTest {
     }
 
     @Test
+    fun `opens from where the phone is, then its locale, then the first route`() = runTest(main.dispatcher) {
+        val fromFrance = kenyaToSomalia.copy(id = 6, originIso2 = "FR", originName = "France")
+        val fromSomalia = kenyaToSomalia.copy(id = 5, originIso2 = "SO", originName = "Somalia")
+        val prices = FakePrices(ApiResult.Success(indication)).apply { routes = listOf(fromFrance, kenyaToSomalia, fromSomalia) }
+        suspend fun opened(located: String?, locale: String?): String? {
+            val viewModel = PriceViewModel(prices, FakeCountryLocator(located), localeCountry = { locale })
+            advanceUntilIdle()
+            return viewModel.state.value.route?.originIso2
+        }
+
+        assertEquals("KE", opened(located = "KE", locale = "SO"))
+        assertEquals("SO", opened(located = null, locale = "SO"))
+        assertEquals("SO", opened(located = "GB", locale = "SO"))
+        assertEquals("FR", opened(located = null, locale = "GB"))
+    }
+
+    @Test
+    fun `loading again keeps the route the visitor chose`() = runTest(main.dispatcher) {
+        val fromSomalia = kenyaToSomalia.copy(id = 5, originIso2 = "SO", originName = "Somalia")
+        val prices = FakePrices(ApiResult.Success(indication)).apply { routes = listOf(kenyaToSomalia, fromSomalia) }
+        val viewModel = PriceViewModel(prices, FakeCountryLocator("KE"), localeCountry = { null })
+        advanceUntilIdle()
+
+        viewModel.chooseRoute(fromSomalia)
+        viewModel.load()
+        advanceUntilIdle()
+
+        assertEquals(fromSomalia, viewModel.state.value.route)
+    }
+
+    @Test
     fun `typing prices once the visitor pauses, not on every key`() = runTest(main.dispatcher) {
         val prices = FakePrices(ApiResult.Success(indication)).apply { routes = listOf(kenyaToSomalia) }
-        val viewModel = PriceViewModel(prices)
+        val viewModel = PriceViewModel(prices, FakeCountryLocator(), localeCountry = { null })
         advanceUntilIdle()
         prices.asked.clear()
 
@@ -83,7 +115,7 @@ class PriceViewModelTest {
     fun `a refusal is shown in the server's words, and no connection says so`() = runTest(main.dispatcher) {
         val prices = FakePrices(ApiResult.Failure(ApiError.Validation("This route is not open. Choose another.")))
             .apply { routes = listOf(kenyaToSomalia) }
-        val viewModel = PriceViewModel(prices)
+        val viewModel = PriceViewModel(prices, FakeCountryLocator(), localeCountry = { null })
         advanceUntilIdle()
 
         assertEquals("This route is not open. Choose another.", viewModel.state.value.error)

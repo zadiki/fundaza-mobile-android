@@ -1,5 +1,6 @@
 package africa.fundaza.customer.ui.feature.price
 
+import africa.fundaza.customer.core.location.CountryLocator
 import africa.fundaza.customer.core.money.parseAmountInput
 import africa.fundaza.customer.core.money.sanitiseAmountInput
 import africa.fundaza.customer.core.network.ApiError
@@ -10,9 +11,11 @@ import africa.fundaza.customer.domain.model.PriceIndication
 import africa.fundaza.customer.domain.model.PriceRoute
 import africa.fundaza.customer.ui.components.LoadState
 import africa.fundaza.customer.ui.components.toFailed
+import androidx.compose.ui.text.intl.Locale
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -37,11 +40,15 @@ data class PriceUiState(
 
 /**
  * The price screen before sign-in: the website's front door, in the app.
- * Opens on a sample send so there is a price on screen at once, and prices
+ * Opens on a route from the country the phone is in, when one is open, with
+ * a sample send so there is a price on screen at once, and prices
  * again as the visitor types. Nothing is held: signing in gives a real quote.
  */
 class PriceViewModel(
     private val prices: PriceRepository,
+    private val countryLocator: CountryLocator,
+    /** The country of the phone's language setting: a guess, for when its location is unknown. */
+    private val localeCountry: () -> String? = { Locale.current.region },
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(PriceUiState())
@@ -58,16 +65,27 @@ class PriceViewModel(
     fun load() {
         _state.update { it.copy(routes = LoadState.Loading) }
         viewModelScope.launch {
+            val located = async { countryLocator.currentCountry() }
             when (val result = prices.routes()) {
                 is ApiResult.Success -> {
-                    _state.update { it.copy(routes = LoadState.Loaded(result.value)) }
-                    (state.value.route?.let { chosen -> result.value.firstOrNull { it.id == chosen.id } } ?: result.value.firstOrNull())
-                        ?.let(::chooseRoute)
+                    val routes = result.value
+                    val opening = state.value.route?.let { chosen -> routes.firstOrNull { it.id == chosen.id } }
+                        ?: routes.from(located.await())
+                        ?: routes.from(localeCountry())
+                        ?: routes.firstOrNull()
+                    _state.update { it.copy(routes = LoadState.Loaded(routes)) }
+                    opening?.let(::chooseRoute)
                 }
-                is ApiResult.Failure -> _state.update { it.copy(routes = result.error.toFailed()) }
+                is ApiResult.Failure -> {
+                    located.cancel()
+                    _state.update { it.copy(routes = result.error.toFailed()) }
+                }
             }
         }
     }
+
+    private fun List<PriceRoute>.from(country: String?): PriceRoute? =
+        country?.let { iso2 -> firstOrNull { it.originIso2.equals(iso2, ignoreCase = true) } }
 
     fun chooseRoute(route: PriceRoute) {
         _state.update { current ->

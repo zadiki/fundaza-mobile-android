@@ -56,6 +56,7 @@ import org.koin.core.context.startKoin
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 import kotlin.time.Clock
@@ -101,7 +102,7 @@ val sharedModule: Module = module {
     viewModelOf(::LoginViewModel)
     viewModelOf(::RegisterViewModel)
     viewModelOf(::SignUpStepsViewModel)
-    viewModelOf(::PriceViewModel)
+    viewModel { PriceViewModel(get(), get()) }
     viewModelOf(::HomeViewModel)
     viewModelOf(::TransfersViewModel)
     viewModelOf(::TransferDetailViewModel)
